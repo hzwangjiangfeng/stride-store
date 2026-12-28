@@ -1,0 +1,66 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getProduct } from "../product";
+
+export default async function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const product = await getProduct(id);
+  if (product === null) notFound();
+
+  return (
+    <main className="mx-auto max-w-[1440px] px-4 pb-16 md:px-8 xl:px-14">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-3 py-5 text-sm md:py-8"
+      >
+        <Link
+          href="/products"
+          className="text-neutral-600 underline-offset-4 hover:underline"
+        >
+          Shoes
+        </Link>
+        <span aria-hidden="true" className="text-neutral-400">
+          /
+        </span>
+        <span aria-current="page">{product.name}</span>
+      </nav>
+      <div className="grid items-center gap-7 md:grid-cols-[1.2fr_1fr] md:gap-10 lg:gap-16 xl:gap-24">
+        <div className="relative aspect-[4/3] bg-[#f5f5f5] md:aspect-square">
+          <Image
+            fill
+            loading="eager"
+            src={product.image}
+            alt={`${product.name} in ${product.color}`}
+            sizes="(min-width: 1440px) 675px, (min-width: 768px) 50vw, 100vw"
+            className="object-cover mix-blend-multiply"
+          />
+        </div>
+        <div className="max-w-lg">
+          <p className="flex items-center gap-2 text-xs font-semibold tracking-widest text-neutral-600 uppercase">
+            <span className="h-0.5 w-5 bg-[#ff501a]" />
+            {product.category}
+          </p>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight lg:text-4xl xl:text-5xl">
+            {product.name}
+          </h1>
+          <p className="mt-4 text-xl font-semibold lg:text-2xl">
+            ¥{product.price / 100}
+          </p>
+          <dl className="my-6 flex justify-between gap-4 border-y border-neutral-200 py-5 text-sm lg:my-8 lg:text-base">
+            <dt className="font-semibold">Color</dt>
+            <dd className="text-right text-neutral-700">{product.color}</dd>
+          </dl>
+          <h2 className="font-semibold lg:text-lg">Product details</h2>
+          <p className="mt-2 leading-7 text-neutral-600">
+            {product.description}
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}

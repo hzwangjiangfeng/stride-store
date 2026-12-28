@@ -1,4 +1,4 @@
-import { fetchJson } from "../../lib/fetchJson";
+import { fetchJson, HttpError } from "../../lib/fetchJson";
 
 export interface Product {
   id: string;
@@ -9,6 +9,24 @@ export interface Product {
   price: number; // Price in hundredths of a yuan
 }
 
+export interface ProductDetail extends Product {
+  description: string;
+}
+
 export function getProducts() {
   return fetchJson<Product[]>("/api/products", { cache: "no-store" });
+}
+
+export async function getProduct(id: string): Promise<ProductDetail | null> {
+  try {
+    return await fetchJson<ProductDetail>(
+      `/api/products/${encodeURIComponent(id)}`,
+      {
+        cache: "no-store",
+      },
+    );
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 404) return null;
+    throw error;
+  }
 }
