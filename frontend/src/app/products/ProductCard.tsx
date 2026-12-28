@@ -1,0 +1,35 @@
+import Image from "next/image";
+import type { Product } from "./product";
+
+export default function ProductCard({
+  product,
+  eager,
+}: {
+  product: Product;
+  eager: boolean;
+}) {
+  return (
+    <li className="flex flex-col">
+      <div className="relative aspect-square bg-[#f5f5f5]">
+        <Image
+          fill
+          loading={eager ? "eager" : "lazy"}
+          src={product.image}
+          alt={`${product.name} in ${product.color}`}
+          sizes="(min-width: 1680px) 377px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+          className="object-contain mix-blend-multiply"
+        />
+      </div>
+      <h2 className="mt-3 text-[15px] font-semibold md:mt-4 md:text-lg">
+        {product.name}
+      </h2>
+      <div className="mt-1 grow text-[13px] leading-relaxed text-neutral-600 md:text-sm">
+        <p>{product.category}</p>
+        <p>{product.color}</p>
+      </div>
+      <p className="mt-2 text-sm font-semibold md:text-base">
+        ¥{product.price / 100}
+      </p>
+    </li>
+  );
+}
