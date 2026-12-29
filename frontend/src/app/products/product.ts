@@ -19,6 +19,7 @@ export type Colorway = Pick<Product, "id" | "color" | "image">;
 
 export interface ProductDetail extends Product {
   description: string;
+  images: string[];
   styleId: string;
   colorways: Colorway[];
   skus: SKU[];

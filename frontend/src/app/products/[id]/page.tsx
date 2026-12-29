@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct } from "../product";
 import ColorwaySelector from "./_components/ColorwaySelector";
+import ProductGallery from "./_components/ProductGallery";
 import ProductOptions from "./_components/ProductOptions";
 
 interface ProductDetailPageProps {
@@ -52,16 +52,12 @@ export default async function ProductDetailPage({
         <span aria-current="page">{product.name}</span>
       </nav>
       <div className="grid items-center gap-7 md:grid-cols-[1.2fr_1fr] md:gap-10 lg:gap-16 xl:gap-24">
-        <div className="relative aspect-4/3 bg-[#f5f5f5] md:aspect-square">
-          <Image
-            fill
-            loading="eager"
-            src={product.image}
-            alt={`${product.name} in ${product.color}`}
-            sizes="(min-width: 1440px) 675px, (min-width: 768px) 50vw, 100vw"
-            className="object-cover mix-blend-multiply"
-          />
-        </div>
+        <ProductGallery
+          key={product.id}
+          images={product.images}
+          name={product.name}
+          color={product.color}
+        />
         <div className="max-w-lg">
           <p className="flex items-center gap-2 text-xs font-semibold tracking-widest text-neutral-600 uppercase">
             <span className="h-0.5 w-5 bg-[#ff501a]" />

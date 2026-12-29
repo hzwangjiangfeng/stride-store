@@ -50,6 +50,11 @@ const details: Omit<ProductDetail, "colorways">[] = [
       "Soft sand suede meets a low gum sole in this understated court shoe. Tonal stitching keeps the profile clean, and a padded heel makes it easy to wear all day.",
     name: "Stride Court Low",
     image: "/products/court-low.webp",
+    additionalImages: [
+      "/products/court-low-top.webp",
+      "/products/court-low-heel.webp",
+      "/products/court-low-sole.webp",
+    ],
     category: "Lifestyle Shoes",
     color: "Sand / Gum Brown",
     price: 49900,
@@ -146,12 +151,18 @@ const details: Omit<ProductDetail, "colorways">[] = [
       "Deep burgundy suede gives the Court Low a rich, matte finish. Cream laces echo the textured sole, and a soft lining cushions the heel.",
     name: "Stride Court Low",
     image: "/products/court-low-red.webp",
+    additionalImages: [
+      "/products/court-low-red-top.webp",
+      "/products/court-low-red-heel.webp",
+      "/products/court-low-red-sole.webp",
+    ],
     category: "Lifestyle Shoes",
     color: "Burgundy / Cream",
     price: 49900,
   },
-].map(({ stockBySize, ...product }) => ({
+].map(({ stockBySize, additionalImages = [], ...product }) => ({
   ...product,
+  images: [product.image, ...additionalImages],
   skus: Object.entries(stockBySize).map(([size, stock]) => ({
     id: `${product.id}-${size}`,
     size: Number(size),
