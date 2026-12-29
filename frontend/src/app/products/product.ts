@@ -15,8 +15,12 @@ export interface SKU {
   stock: number;
 }
 
+export type Colorway = Pick<Product, "id" | "color" | "image">;
+
 export interface ProductDetail extends Product {
   description: string;
+  styleId: string;
+  colorways: Colorway[];
   skus: SKU[];
 }
 

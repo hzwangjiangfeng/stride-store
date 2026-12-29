@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct } from "../product";
+import ColorwaySelector from "./_components/ColorwaySelector";
 import ProductOptions from "./_components/ProductOptions";
 
 export default async function ProductDetailPage({
@@ -52,10 +53,16 @@ export default async function ProductDetailPage({
           <p className="mt-4 text-xl font-semibold lg:text-2xl">
             ¥{product.price / 100}
           </p>
-          <dl className="my-6 flex justify-between gap-4 border-y border-neutral-200 py-5 text-sm lg:my-8 lg:text-base">
-            <dt className="font-semibold">Color</dt>
-            <dd className="text-right text-neutral-700">{product.color}</dd>
-          </dl>
+          <div className="my-6 border-y border-neutral-200 py-5 lg:my-8">
+            <dl className="flex justify-between gap-4 text-sm lg:text-base">
+              <dt className="font-semibold">Color</dt>
+              <dd className="text-right text-neutral-700">{product.color}</dd>
+            </dl>
+            <ColorwaySelector
+              colorways={product.colorways}
+              currentProductId={product.id}
+            />
+          </div>
           <ProductOptions key={product.id} skus={product.skus} />
           <h2 className="font-semibold lg:text-lg">Product details</h2>
           <p className="mt-2 leading-7 text-neutral-600">
