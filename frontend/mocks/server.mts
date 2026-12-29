@@ -8,6 +8,7 @@ process.env.API_BASE_URL = origin;
 const details: ProductDetail[] = [
   {
     id: "aero-flow",
+    stockBySize: { 38: 10, 39: 0, 40: 8, 41: 5, 42: 12, 43: 3, 44: 0, 45: 6 },
     description:
       "Open mesh lets air move across the forefoot on longer road runs. A curved sole rolls gently from heel to toe, with a flash of orange that wraps from the toe up to the heel.",
     name: "Stride Aero Flow",
@@ -18,6 +19,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "terra-ridge",
+    stockBySize: { 39: 8, 40: 4, 41: 0, 42: 6, 43: 9, 44: 2, 45: 0, 46: 3 },
     description:
       "A reinforced toe and a raised rubber edge help keep loose stones off the upper. Deep lugs grip uneven ground, while the dark overlays hold the midfoot snug on winding trails.",
     name: "Stride Terra Ridge",
@@ -28,6 +30,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "pulse-90",
+    stockBySize: { 37: 6, 38: 8, 39: 3, 40: 0, 41: 5, 42: 4, 43: 9, 44: 2 },
     description:
       "Cobalt mesh shows through sweeping silver panels on this throwback runner. The padded collar and thick white midsole give it a soft feel for long days on foot.",
     name: "Stride Pulse 90",
@@ -38,6 +41,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "court-low",
+    stockBySize: { 38: 4, 39: 9, 40: 8, 41: 5, 42: 0, 43: 3, 44: 1, 45: 6 },
     description:
       "Soft sand suede meets a low gum sole in this understated court shoe. Tonal stitching keeps the profile clean, and a padded heel makes it easy to wear all day.",
     name: "Stride Court Low",
@@ -48,6 +52,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "velocity-pro",
+    stockBySize: { 38: 0, 39: 5, 40: 4, 41: 9, 42: 6, 43: 0, 44: 2, 45: 1 },
     description:
       "A fine mesh upper keeps this racing shoe light. The thick, curved foam sole tapers to a raised toe for a smooth transition as you pick up the pace.",
     name: "Stride Velocity Pro",
@@ -58,6 +63,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "orbit-2000",
+    stockBySize: { 37: 2, 38: 7, 39: 8, 40: 0, 41: 5, 42: 3, 43: 6, 44: 4 },
     description:
       "Curved silver overlays trace the open white mesh of this early 2000s runner. A sculpted sole and a soft lining give it a cushioned feel for everyday wear.",
     name: "Stride Orbit 2000",
@@ -68,6 +74,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "terra-peak",
+    stockBySize: { 39: 6, 40: 0, 41: 2, 42: 8, 43: 0, 44: 7, 45: 4, 46: 3 },
     description:
       "Built for loose gravel and rocky paths, the Terra Peak pairs a protective toe with deep rubber lugs. Bright yellow accents frame the heel against an olive mesh upper.",
     name: "Stride Terra Peak",
@@ -78,6 +85,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "aero-soft",
+    stockBySize: { 35: 5, 36: 7, 37: 0, 38: 8, 39: 4, 40: 5, 41: 0, 42: 3 },
     description:
       "A soft knit upper flexes over the toes, and a padded collar hugs the ankle. The broad foam midsole cushions easy miles on pavement.",
     name: "Stride Aero Soft",
@@ -88,6 +96,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "court-classic",
+    stockBySize: { 37: 8, 38: 1, 39: 6, 40: 3, 41: 2, 42: 0, 43: 5, 44: 0 },
     description:
       "A perforated toe and stitched white panels give this low top its classic court shape. Pine green at the heel and outsole adds just a hint of contrast.",
     name: "Stride Court Classic",
@@ -98,6 +107,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "flash-lt",
+    stockBySize: { 38: 0, 39: 2, 40: 0, 41: 5, 42: 4, 43: 3, 44: 1, 45: 9 },
     description:
       "The Flash LT pairs a close-fitting mesh upper with a broad base for gym sessions. Yellow side panels follow the foot from the midsole to the heel.",
     name: "Stride Flash LT",
@@ -108,6 +118,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "pulse-sky",
+    stockBySize: { 35: 2, 36: 0, 37: 4, 38: 6, 39: 7, 40: 0, 41: 3, 42: 5 },
     description:
       "Airy blue mesh and silver overlays wrap the foot above a cushioned sole. A heel loop makes this everyday running shoe easy to pull on before heading out.",
     name: "Stride Pulse Sky",
@@ -118,6 +129,7 @@ const details: ProductDetail[] = [
   },
   {
     id: "court-low-red",
+    stockBySize: { 38: 6, 39: 1, 40: 8, 41: 0, 42: 12, 43: 5, 44: 2, 45: 0 },
     description:
       "Deep burgundy suede gives the Court Low a rich, matte finish. Cream laces echo the textured sole, and a soft lining cushions the heel.",
     name: "Stride Court Low",
@@ -126,7 +138,14 @@ const details: ProductDetail[] = [
     color: "Burgundy / Cream",
     price: 49900,
   },
-];
+].map(({ stockBySize, ...product }) => ({
+  ...product,
+  skus: Object.entries(stockBySize).map(([size, stock]) => ({
+    id: `${product.id}-${size}`,
+    size: Number(size),
+    stock,
+  })),
+}));
 
 const products: Product[] = details.map(
   ({ id, name, image, category, color, price }) => ({

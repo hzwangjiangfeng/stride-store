@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct } from "../product";
+import ProductOptions from "./_components/ProductOptions";
 
 export default async function ProductDetailPage({
   params,
@@ -13,7 +14,7 @@ export default async function ProductDetailPage({
   if (product === null) notFound();
 
   return (
-    <main className="mx-auto max-w-[1440px] px-4 pb-16 md:px-8 xl:px-14">
+    <main className="mx-auto max-w-360 px-4 pb-16 md:px-8 xl:px-14">
       <nav
         aria-label="Breadcrumb"
         className="flex items-center gap-3 py-5 text-sm md:py-8"
@@ -30,7 +31,7 @@ export default async function ProductDetailPage({
         <span aria-current="page">{product.name}</span>
       </nav>
       <div className="grid items-center gap-7 md:grid-cols-[1.2fr_1fr] md:gap-10 lg:gap-16 xl:gap-24">
-        <div className="relative aspect-[4/3] bg-[#f5f5f5] md:aspect-square">
+        <div className="relative aspect-4/3 bg-[#f5f5f5] md:aspect-square">
           <Image
             fill
             loading="eager"
@@ -55,6 +56,7 @@ export default async function ProductDetailPage({
             <dt className="font-semibold">Color</dt>
             <dd className="text-right text-neutral-700">{product.color}</dd>
           </dl>
+          <ProductOptions key={product.id} skus={product.skus} />
           <h2 className="font-semibold lg:text-lg">Product details</h2>
           <p className="mt-2 leading-7 text-neutral-600">
             {product.description}

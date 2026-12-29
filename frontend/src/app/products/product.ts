@@ -9,8 +9,15 @@ export interface Product {
   price: number; // Price in hundredths of a yuan
 }
 
+export interface SKU {
+  id: string;
+  size: number;
+  stock: number;
+}
+
 export interface ProductDetail extends Product {
   description: string;
+  skus: SKU[];
 }
 
 export function getProducts() {
