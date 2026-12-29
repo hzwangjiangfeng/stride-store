@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,11 +6,30 @@ import { getProduct } from "../product";
 import ColorwaySelector from "./_components/ColorwaySelector";
 import ProductOptions from "./_components/ProductOptions";
 
+interface ProductDetailPageProps {
+  params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: ProductDetailPageProps): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const product = await getProduct(id);
+    if (product === null) return { title: "Product not found" };
+
+    return {
+      title: `${product.name} – ${product.color}`,
+      description: product.description,
+    };
+  } catch {
+    return { title: "Product unavailable" };
+  }
+}
+
 export default async function ProductDetailPage({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: ProductDetailPageProps) {
   const { id } = await params;
   const product = await getProduct(id);
   if (product === null) notFound();

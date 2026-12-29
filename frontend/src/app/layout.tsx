@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Shoes | STRIDE",
+  title: {
+    default: "Shoes | STRIDE", // 默认标题
+    template: "%s | STRIDE", // 子页面标题（%s） + 品牌后缀
+  },
+  // 默认页面描述
   description:
     "Explore STRIDE shoes for road running, trail running and everyday wear.",
 };
