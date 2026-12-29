@@ -6,14 +6,14 @@ import QuantitySelector from "./QuantitySelector";
 import SizeSelector from "./SizeSelector";
 
 export default function ProductOptions({ skus }: { skus: SKU[] }) {
-  // Selected SKU
+  // 当前选中的 SKU
   const [selectedSkuId, setSelectedSkuId] = useState<string | null>(null);
-  // Stock for the selected SKU
+  // 当前选中的 SKU 的库存
   const stock = skus.find((sku) => sku.id === selectedSkuId)?.stock;
-  // Current quantity
+  // 当前购买数量
   const [quantity, setQuantity] = useState(1);
 
-  // Select a SKU
+  // 选择 SKU
   function handleSizeChange(skuId: string) {
     setSelectedSkuId(skuId);
     setQuantity(1);
