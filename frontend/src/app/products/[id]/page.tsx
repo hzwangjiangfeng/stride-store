@@ -2,11 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct } from "../_lib/product";
-import {
-  parseProductPage,
-  parseProductSort,
-  productsPageHref,
-} from "../_lib/productLinks";
+import { productCategoryLabel } from "../_lib/productFilters";
+import { parseProductQuery, productsPageHref } from "../_lib/productLinks";
 import ColorwaySelector from "./_components/ColorwaySelector";
 import ProductGallery from "./_components/ProductGallery";
 import ProductOptions from "./_components/ProductOptions";
@@ -38,11 +35,7 @@ export default async function ProductDetailPage({
   const product = await getProduct(id);
   if (product === null) notFound();
 
-  const { page, sort } = await searchParams;
-  const source = {
-    page: parseProductPage(page) ?? 1,
-    sort: parseProductSort(sort),
-  };
+  const { query: source } = parseProductQuery(await searchParams);
 
   return (
     <main className="mx-auto max-w-360 px-4 pb-16 md:px-8 xl:px-14">
@@ -71,7 +64,7 @@ export default async function ProductDetailPage({
         <div className="max-w-lg">
           <p className="flex items-center gap-2 text-xs font-semibold tracking-widest text-neutral-600 uppercase">
             <span className="h-0.5 w-5 bg-[#ff501a]" />
-            {product.category}
+            {productCategoryLabel(product.gender, product.category)}
           </p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight lg:text-4xl xl:text-5xl">
             {product.name}

@@ -1,21 +1,20 @@
-"use client";
-
-import { useRouter } from "next/navigation";
 import type { ProductSort } from "../_lib/product";
-import { parseProductSort, productsPageHref } from "../_lib/productLinks";
+import { parseProductSort } from "../_lib/productLinks";
 
-export default function SortSelect({ sort }: { sort: ProductSort }) {
-  const router = useRouter();
+interface SortSelectProps {
+  value: ProductSort;
+  onChange: (sort: ProductSort) => void;
+}
 
+export default function SortSelect({ value, onChange }: SortSelectProps) {
   return (
     <label className="relative flex items-center gap-2 text-sm md:text-base">
       <span className="sr-only text-neutral-500 sm:not-sr-only">Sort By</span>
       <select
-        value={sort}
-        onChange={(event) => {
-          const sort = parseProductSort(event.currentTarget.value);
-          router.push(productsPageHref({ page: 1, sort }));
-        }}
+        value={value}
+        onChange={(event) =>
+          onChange(parseProductSort(event.currentTarget.value))
+        }
         className="h-8 cursor-pointer appearance-none field-sizing-content bg-transparent pr-6 text-right font-medium focus-visible:outline-2 focus-visible:outline-offset-4 md:h-9"
       >
         <option value="featured">Featured</option>

@@ -1,10 +1,14 @@
 import { fetchJson, HttpError } from "../../../lib/fetchJson";
+import { PRODUCTS_PAGE_SIZE } from "./constants.mjs";
+import type { Category, Filters, Gender } from "./productFilters";
+import { productSearchParams } from "./productLinks";
 
 export interface Product {
   id: string;
   name: string;
   image: string;
-  category: string;
+  gender: Gender;
+  category: Category;
   color: string;
   price: number; // Price in hundredths of a yuan
 }
@@ -37,14 +41,13 @@ export type ProductSort = "featured" | "price-asc" | "price-desc";
 export interface ProductQuery {
   page: number;
   sort: ProductSort;
+  filters: Filters;
 }
 
-export function getProducts({ page, sort }: ProductQuery, pageSize: number) {
-  const params = new URLSearchParams({
-    page: String(page),
-    pageSize: String(pageSize),
-  });
-  if (sort !== "featured") params.set("sort", sort);
+export function getProducts(query: ProductQuery) {
+  const params = productSearchParams(query);
+  params.set("page", String(query.page));
+  params.set("pageSize", String(PRODUCTS_PAGE_SIZE));
 
   return fetchJson<PaginatedResponse<Product>>(`/api/products?${params}`, {
     cache: "no-store",

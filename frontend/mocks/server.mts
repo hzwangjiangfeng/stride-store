@@ -1,6 +1,9 @@
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
-import { PRODUCTS_PAGE_SIZE } from "../src/app/products/_lib/constants.mjs";
+import {
+  PRICE_RANGES,
+  PRODUCTS_PAGE_SIZE,
+} from "../src/app/products/_lib/constants.mjs";
 import type {
   PaginatedResponse,
   Product,
@@ -10,7 +13,12 @@ import type {
 const origin = "https://stride.test";
 process.env.API_BASE_URL = origin;
 
-const baseProducts = [
+type BaseProduct = Omit<ProductDetail, "images" | "skus" | "colorways"> & {
+  additionalImages?: string[];
+  stockBySize: Record<number, number>;
+};
+
+const baseProducts: BaseProduct[] = [
   {
     id: "aero-flow",
     styleId: "aero-flow",
@@ -19,7 +27,8 @@ const baseProducts = [
       "Open mesh lets air move across the forefoot on longer road runs. A curved sole rolls gently from heel to toe, with a flash of orange that wraps from the toe up to the heel.",
     name: "Stride Aero Flow",
     image: "/products/aero-flow.webp",
-    category: "Men's Road Running Shoes",
+    gender: "men",
+    category: "road-running",
     color: "Ivory / Blaze Orange",
     price: 79900,
   },
@@ -31,7 +40,8 @@ const baseProducts = [
       "A reinforced toe and a raised rubber edge help keep loose stones off the upper. Deep lugs grip uneven ground, while the dark overlays hold the midfoot snug on winding trails.",
     name: "Stride Terra Ridge",
     image: "/products/terra-ridge.webp",
-    category: "Men's Trail Running Shoes",
+    gender: "men",
+    category: "trail-running",
     color: "Black / Graphite",
     price: 89900,
   },
@@ -43,7 +53,8 @@ const baseProducts = [
       "Cobalt mesh shows through sweeping silver panels on this throwback runner. The padded collar and thick white midsole give it a soft feel for long days on foot.",
     name: "Stride Pulse 90",
     image: "/products/pulse-90.webp",
-    category: "Retro Sneakers",
+    gender: "unisex",
+    category: "retro-sneakers",
     color: "Cobalt Blue / Silver",
     price: 59900,
   },
@@ -60,7 +71,8 @@ const baseProducts = [
       "/products/court-low-heel.webp",
       "/products/court-low-sole.webp",
     ],
-    category: "Lifestyle Shoes",
+    gender: "unisex",
+    category: "lifestyle",
     color: "Sand / Gum Brown",
     price: 49900,
   },
@@ -72,7 +84,8 @@ const baseProducts = [
       "A fine mesh upper keeps this racing shoe light. The thick, curved foam sole tapers to a raised toe for a smooth transition as you pick up the pace.",
     name: "Stride Velocity Pro",
     image: "/products/velocity-pro.webp",
-    category: "Men's Racing Shoes",
+    gender: "men",
+    category: "racing",
     color: "Sunset Red / Cloud White",
     price: 99900,
   },
@@ -84,7 +97,8 @@ const baseProducts = [
       "Curved silver overlays trace the open white mesh of this early 2000s runner. A sculpted sole and a soft lining give it a cushioned feel for everyday wear.",
     name: "Stride Orbit 2000",
     image: "/products/orbit-2000.webp",
-    category: "Retro Sneakers",
+    gender: "unisex",
+    category: "retro-sneakers",
     color: "Metallic Silver / White",
     price: 69900,
   },
@@ -96,7 +110,8 @@ const baseProducts = [
       "Built for loose gravel and rocky paths, the Terra Peak pairs a protective toe with deep rubber lugs. Bright yellow accents frame the heel against an olive mesh upper.",
     name: "Stride Terra Peak",
     image: "/products/terra-peak.webp",
-    category: "Men's Trail Running Shoes",
+    gender: "men",
+    category: "trail-running",
     color: "Olive / Volt Yellow",
     price: 89900,
   },
@@ -108,7 +123,8 @@ const baseProducts = [
       "A soft knit upper flexes over the toes, and a padded collar hugs the ankle. The broad foam midsole cushions easy miles on pavement.",
     name: "Stride Aero Soft",
     image: "/products/aero-soft.webp",
-    category: "Women's Road Running Shoes",
+    gender: "women",
+    category: "road-running",
     color: "Petal Pink / Soft White",
     price: 69900,
   },
@@ -120,7 +136,8 @@ const baseProducts = [
       "A perforated toe and stitched white panels give this low top its classic court shape. Pine green at the heel and outsole adds just a hint of contrast.",
     name: "Stride Court Classic",
     image: "/products/court-classic.webp",
-    category: "Lifestyle Shoes",
+    gender: "unisex",
+    category: "lifestyle",
     color: "Pearl White / Pine Green",
     price: 54900,
   },
@@ -132,7 +149,8 @@ const baseProducts = [
       "The Flash LT pairs a close-fitting mesh upper with a broad base for gym sessions. Yellow side panels follow the foot from the midsole to the heel.",
     name: "Stride Flash LT",
     image: "/products/flash-lt.webp",
-    category: "Men's Training Shoes",
+    gender: "men",
+    category: "training",
     color: "Charcoal / Solar Yellow",
     price: 64900,
   },
@@ -144,7 +162,8 @@ const baseProducts = [
       "Airy blue mesh and silver overlays wrap the foot above a cushioned sole. A heel loop makes this everyday running shoe easy to pull on before heading out.",
     name: "Stride Pulse Sky",
     image: "/products/pulse-sky.webp",
-    category: "Women's Road Running Shoes",
+    gender: "women",
+    category: "road-running",
     color: "Sky Blue / Cloud White",
     price: 74900,
   },
@@ -161,7 +180,8 @@ const baseProducts = [
       "/products/court-low-red-heel.webp",
       "/products/court-low-red-sole.webp",
     ],
-    category: "Lifestyle Shoes",
+    gender: "unisex",
+    category: "lifestyle",
     color: "Burgundy / Cream",
     price: 49900,
   },
@@ -173,7 +193,8 @@ const baseProducts = [
       "Brushed suede wraps a nylon upper on this low-profile runner. A slim wedge and waffle tread carry the look of a classic track shoe onto the street.",
     name: "Stride Coast 70",
     image: "/products/coast-70.webp",
-    category: "Retro Sneakers",
+    gender: "unisex",
+    category: "retro-sneakers",
     color: "Navy / Butter Yellow",
     price: 54900,
   },
@@ -185,7 +206,8 @@ const baseProducts = [
       "Stretch knit follows the curve of the foot, with a pull loop for easy entry. A rounded foam sole softens the transition from heel to toe.",
     name: "Stride Drift Knit",
     image: "/products/drift-knit.webp",
-    category: "Women's Road Running Shoes",
+    gender: "women",
+    category: "road-running",
     color: "Mint / White",
     price: 72900,
   },
@@ -197,7 +219,8 @@ const baseProducts = [
       "A padded ankle and metal lace hooks help secure the fit on long walks. A rubber toe guard and deep tread are ready for uneven ground.",
     name: "Stride Summit Mid",
     image: "/products/summit-mid.webp",
-    category: "Hiking Shoes",
+    gender: "unisex",
+    category: "hiking",
     color: "Wheat / Black",
     price: 98900,
   },
@@ -209,7 +232,8 @@ const baseProducts = [
       "A light mesh upper sits over a high, curved midsole. A thin strip of rubber under the forefoot adds grip for fast road sessions.",
     name: "Stride Tempo Race",
     image: "/products/tempo-race.webp",
-    category: "Women's Racing Shoes",
+    gender: "women",
+    category: "racing",
     color: "Coral / Lemon",
     price: 109900,
   },
@@ -221,7 +245,8 @@ const baseProducts = [
       "A tall padded collar frames the ankle. Stitched leather panels and a flat cupsole give this high top its court-inspired shape.",
     name: "Stride Court High",
     image: "/products/court-high.webp",
-    category: "Lifestyle Shoes",
+    gender: "unisex",
+    category: "lifestyle",
     color: "White / Royal Blue",
     price: 67900,
   },
@@ -233,7 +258,8 @@ const baseProducts = [
       "Reinforced side panels hold the midfoot over a broad rubber base. A firm heel clip supports changes of direction in the gym.",
     name: "Stride Forge TR",
     image: "/products/forge-tr.webp",
-    category: "Men's Training Shoes",
+    gender: "men",
+    category: "training",
     color: "Slate / Copper",
     price: 63900,
   },
@@ -245,7 +271,8 @@ const baseProducts = [
       "Deep tread grips loose ground while reinforced panels protect the toe. The sand-colored collar cushions the ankle under the top lace hooks.",
     name: "Stride Summit Mid",
     image: "/products/summit-mid-pine.webp",
-    category: "Hiking Shoes",
+    gender: "unisex",
+    category: "hiking",
     color: "Pine / Sand",
     price: 98900,
   },
@@ -257,7 +284,8 @@ const baseProducts = [
       "An airy mesh forefoot pairs with a structured lace cage. The thick rocker sole rolls forward with each stride on longer runs.",
     name: "Stride Glide Foam",
     image: "/products/glide-foam.webp",
-    category: "Men's Road Running Shoes",
+    gender: "men",
+    category: "road-running",
     color: "Ice Blue / Navy",
     price: 84900,
   },
@@ -269,7 +297,8 @@ const baseProducts = [
       "A flexible forefoot and low heel keep the foot close to the floor. A stitched midfoot band adds structure for studio sessions.",
     name: "Stride Studio Flex",
     image: "/products/studio-flex.webp",
-    category: "Women's Training Shoes",
+    gender: "women",
+    category: "training",
     color: "Lilac / Chalk",
     price: 57900,
   },
@@ -281,7 +310,8 @@ const baseProducts = [
       "Metal eyelets and a rubber toe cap finish a simple canvas upper. A fine stripe follows the edge of the flat sole.",
     name: "Stride Metro Canvas",
     image: "/products/metro-canvas.webp",
-    category: "Lifestyle Shoes",
+    gender: "unisex",
+    category: "lifestyle",
     color: "Black / Ivory",
     price: 37900,
   },
@@ -293,7 +323,8 @@ const baseProducts = [
       "Quick lacing cinches the ripstop upper over the midfoot. A protected toe and pronounced lugs help on rocky trails.",
     name: "Stride Ridge X",
     image: "/products/ridge-x.webp",
-    category: "Women's Trail Running Shoes",
+    gender: "women",
+    category: "trail-running",
     color: "Plum / Apricot",
     price: 86900,
   },
@@ -305,7 +336,8 @@ const baseProducts = [
       "Open mesh peeks through metallic overlays on this vintage runner. A contrasting heel panel and a tapered wedge complete the profile.",
     name: "Stride Relay 82",
     image: "/products/relay-82.webp",
-    category: "Retro Sneakers",
+    gender: "unisex",
+    category: "retro-sneakers",
     color: "Silver / Cherry",
     price: 62900,
   },
@@ -317,7 +349,8 @@ const baseProducts = [
       "A breathable upper and a tapered heel keep the profile light. The white rocker sole sweeps upward at the toe for a quick transition.",
     name: "Stride Tempo Race",
     image: "/products/tempo-race-lime.webp",
-    category: "Women's Racing Shoes",
+    gender: "women",
+    category: "racing",
     color: "Lime / White",
     price: 109900,
   },
@@ -329,7 +362,8 @@ const baseProducts = [
       "A padded high collar and a stitched toe overlay bring structure to the soft upper. The flat black sole keeps the look understated.",
     name: "Stride Court High",
     image: "/products/court-high-black.webp",
-    category: "Lifestyle Shoes",
+    gender: "unisex",
+    category: "lifestyle",
     color: "Black / Grey",
     price: 67900,
   },
@@ -341,7 +375,8 @@ const baseProducts = [
       "Warm clay suede frames a woven nylon upper. Cream panels pick up the color of the slim foam wedge above the rubber tread.",
     name: "Stride Coast 70",
     image: "/products/coast-70-clay.webp",
-    category: "Retro Sneakers",
+    gender: "unisex",
+    category: "retro-sneakers",
     color: "Clay / Cream",
     price: 54900,
   },
@@ -353,7 +388,8 @@ const baseProducts = [
       "A ribbed black knit upper and a sculpted graphite sole make a tonal pair. The pull loop and stretchy collar make it easy to slip on.",
     name: "Stride Drift Knit",
     image: "/products/drift-knit-black.webp",
-    category: "Women's Road Running Shoes",
+    gender: "women",
+    category: "road-running",
     color: "Black / Graphite",
     price: 72900,
   },
@@ -365,7 +401,8 @@ const baseProducts = [
       "Moss accents frame the laces on a soft oatmeal upper. Rubber pads under the curved foam sole cover the main contact points.",
     name: "Stride Glide Foam",
     image: "/products/glide-foam-oat.webp",
-    category: "Men's Road Running Shoes",
+    gender: "men",
+    category: "road-running",
     color: "Oat / Moss",
     price: 84900,
   },
@@ -377,7 +414,8 @@ const baseProducts = [
       "A low, wide base sits under reinforced blue mesh. A bright heel clip wraps the back of the foot for stability during lateral movements.",
     name: "Stride Forge TR",
     image: "/products/forge-tr-blue.webp",
-    category: "Men's Training Shoes",
+    gender: "men",
+    category: "training",
     color: "Marine Blue / Lime",
     price: 63900,
   },
@@ -389,7 +427,8 @@ const baseProducts = [
       "Sage canvas, ivory laces and a rounded rubber toe give this low top a relaxed feel. A flat sole flexes as you walk.",
     name: "Stride Metro Canvas",
     image: "/products/metro-canvas-sage.webp",
-    category: "Lifestyle Shoes",
+    gender: "unisex",
+    category: "lifestyle",
     color: "Sage / Ivory",
     price: 37900,
   },
@@ -401,7 +440,8 @@ const baseProducts = [
       "Rust laces thread through metal hooks above a reinforced toe. A high padded collar adds comfort as the trail gets steeper.",
     name: "Stride Summit Mid",
     image: "/products/summit-mid-stone.webp",
-    category: "Hiking Shoes",
+    gender: "unisex",
+    category: "hiking",
     color: "Stone / Rust",
     price: 98900,
   },
@@ -413,7 +453,8 @@ const baseProducts = [
       "A ripstop upper and rubber toe guard handle brush and loose stones. Bright laces echo the deep lugs beneath the heel.",
     name: "Stride Ridge X",
     image: "/products/ridge-x-teal.webp",
-    category: "Women's Trail Running Shoes",
+    gender: "women",
+    category: "trail-running",
     color: "Teal / Melon",
     price: 86900,
   },
@@ -425,7 +466,8 @@ const baseProducts = [
       "Champagne overlays catch the light against cream mesh. A low wedge sole and soft collar keep the retro profile easy to wear.",
     name: "Stride Relay 82",
     image: "/products/relay-82-gold.webp",
-    category: "Retro Sneakers",
+    gender: "unisex",
+    category: "retro-sneakers",
     color: "Gold / Cream",
     price: 62900,
   },
@@ -437,7 +479,8 @@ const baseProducts = [
       "A low heel and flexible white sole let the foot bend naturally. A tonal band supports the soft peach upper across the instep.",
     name: "Stride Studio Flex",
     image: "/products/studio-flex-peach.webp",
-    category: "Women's Training Shoes",
+    gender: "women",
+    category: "training",
     color: "Peach / White",
     price: 57900,
   },
@@ -449,7 +492,8 @@ const baseProducts = [
       "Bright red panels outline the toe and collar of this leather high top. The matching rubber tread sits beneath a crisp white midsole.",
     name: "Stride Court High",
     image: "/products/court-high-red.webp",
-    category: "Lifestyle Shoes",
+    gender: "unisex",
+    category: "lifestyle",
     color: "White / Cherry",
     price: 67900,
   },
@@ -480,10 +524,11 @@ const details: Omit<ProductDetail, "colorways">[] = Array.from(
 }));
 
 const products: Product[] = details.map(
-  ({ id, name, image, category, color, price }) => ({
+  ({ id, name, image, gender, category, color, price }) => ({
     id,
     name,
     image,
+    gender,
     category,
     color,
     price,
@@ -503,20 +548,30 @@ setupServer(
       searchParams.get("pageSize"),
       PRODUCTS_PAGE_SIZE,
     );
-    const start = (page - 1) * pageSize;
+    const genders = searchParams.getAll("gender");
+    const categories = searchParams.getAll("category");
+    const prices = searchParams.getAll("price");
+    const ranges = PRICE_RANGES.filter(({ value }) => prices.includes(value));
+    const filtered = products.filter(
+      ({ gender, category, price }) =>
+        (!genders.length || genders.includes(gender)) &&
+        (!categories.length || categories.includes(category)) &&
+        (!ranges.length ||
+          ranges.some(({ min, max }) => price >= min && price < max)),
+    );
     const sort = searchParams.get("sort");
-    let sorted = products;
     if (sort === "price-asc" || sort === "price-desc") {
       const direction = sort === "price-asc" ? 1 : -1;
-      sorted = products.toSorted(
+      filtered.sort(
         (a, b) =>
           direction * (a.price - b.price) || a.id.localeCompare(b.id, "en"),
       );
     }
 
+    const start = (page - 1) * pageSize;
     return HttpResponse.json<PaginatedResponse<Product>>({
-      items: sorted.slice(start, start + pageSize),
-      total: products.length,
+      items: filtered.slice(start, start + pageSize),
+      total: filtered.length,
       page,
       pageSize,
     });

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product, ProductQuery } from "../_lib/product";
+import { productCategoryLabel } from "../_lib/productFilters";
 import { productsPageHref } from "../_lib/productLinks";
 
 export default function ProductCard({
@@ -32,7 +33,7 @@ export default function ProductCard({
           {product.name}
         </h2>
         <div className="mt-1 grow text-[13px] leading-relaxed text-neutral-600 md:text-sm">
-          <p>{product.category}</p>
+          <p>{productCategoryLabel(product.gender, product.category)}</p>
           <p>{product.color}</p>
         </div>
         <p className="mt-2 text-sm font-semibold md:text-base">
