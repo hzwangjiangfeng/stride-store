@@ -10,7 +10,7 @@ import type {
 const origin = "https://stride.test";
 process.env.API_BASE_URL = origin;
 
-const details: Omit<ProductDetail, "colorways">[] = [
+const baseProducts = [
   {
     id: "aero-flow",
     styleId: "aero-flow",
@@ -453,7 +453,23 @@ const details: Omit<ProductDetail, "colorways">[] = [
     color: "White / Cherry",
     price: 67900,
   },
-].map(({ stockBySize, additionalImages = [], ...product }) => ({
+];
+
+const details: Omit<ProductDetail, "colorways">[] = Array.from(
+  { length: 160 },
+  (_, index) => {
+    const product = baseProducts[index % baseProducts.length];
+    const edition = Math.floor(index / baseProducts.length) + 1;
+    if (edition === 1) return product;
+
+    return {
+      ...product,
+      id: `${product.id}-v${edition}`,
+      styleId: `${product.styleId}-v${edition}`,
+      name: `${product.name} V${edition}`,
+    };
+  },
+).map(({ stockBySize, additionalImages = [], ...product }) => ({
   ...product,
   images: [product.image, ...additionalImages],
   skus: Object.entries(stockBySize).map(([size, stock]) => ({

@@ -1,9 +1,26 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { productsPageHref } from "../_lib/productLinks";
 
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
+}
+
+function getPageItems(
+  currentPage: number,
+  totalPages: number,
+): (number | "…")[] {
+  function range(start: number, end: number) {
+    return Array.from({ length: end - start + 1 }, (_, index) => start + index);
+  }
+
+  if (totalPages <= 7) return range(1, totalPages);
+  if (currentPage <= 4) return [...range(1, 5), "…", totalPages];
+  if (currentPage >= totalPages - 3) {
+    return [1, "…", ...range(totalPages - 4, totalPages)];
+  }
+  return [1, "…", ...range(currentPage - 1, currentPage + 1), "…", totalPages];
 }
 
 export default function Pagination({
@@ -65,18 +82,46 @@ export default function Pagination({
     >
       {pageControl("Previous")}
       <div className="flex gap-1">
-        {Array.from({ length: totalPages }, (_, index) => {
-          const page = index + 1;
+        {getPageItems(currentPage, totalPages).map((page, index) => {
+          if (page === "…") {
+            return (
+              <span
+                key={`gap-${index}`}
+                aria-hidden="true"
+                className="grid size-9 place-items-center text-neutral-500 sm:size-11"
+              >
+                …
+              </span>
+            );
+          }
+
+          const visibleOnMobile =
+            totalPages <= 5 ||
+            page === 1 ||
+            page === totalPages ||
+            page === currentPage ||
+            (currentPage <= 3 && page <= 3) ||
+            (currentPage >= totalPages - 2 && page >= totalPages - 2);
+
           return (
-            <Link
-              key={page}
-              href={productsPageHref(page)}
-              aria-label={`Page ${page}`}
-              aria-current={page === currentPage ? "page" : undefined}
-              className="grid size-9 place-items-center rounded-full hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-neutral-950 aria-[current=page]:text-white sm:size-11"
-            >
-              {page}
-            </Link>
+            <Fragment key={page}>
+              {!visibleOnMobile && (page === 2 || page === totalPages - 1) && (
+                <span
+                  aria-hidden="true"
+                  className="grid size-9 place-items-center text-neutral-500 sm:hidden"
+                >
+                  …
+                </span>
+              )}
+              <Link
+                href={productsPageHref(page)}
+                aria-label={`Page ${page}`}
+                aria-current={page === currentPage ? "page" : undefined}
+                className={`${visibleOnMobile ? "grid" : "hidden sm:grid"} size-9 place-items-center rounded-full hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-neutral-950 aria-[current=page]:text-white sm:size-11`}
+              >
+                {page}
+              </Link>
+            </Fragment>
           );
         })}
       </div>
