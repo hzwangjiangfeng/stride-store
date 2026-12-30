@@ -37,11 +37,18 @@ export default async function ProductsPage({
           ({total})
         </span>
       </h1>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 md:gap-y-11 lg:grid-cols-4">
-        {items.map((product, index) => (
-          <ProductCard key={product.id} product={product} eager={index < 4} />
-        ))}
-      </ul>
+      {total === 0 ? (
+        <div className="py-20 text-center">
+          <h2 className="text-xl font-semibold">No products available</h2>
+          <p className="mt-2 text-neutral-500">Please check back later.</p>
+        </div>
+      ) : (
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 md:gap-y-11 lg:grid-cols-4">
+          {items.map((product, index) => (
+            <ProductCard key={product.id} product={product} eager={index < 4} />
+          ))}
+        </ul>
+      )}
       <Pagination currentPage={requestedPage} totalPages={totalPages} />
     </main>
   );
