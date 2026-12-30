@@ -504,9 +504,18 @@ setupServer(
       PRODUCTS_PAGE_SIZE,
     );
     const start = (page - 1) * pageSize;
+    const sort = searchParams.get("sort");
+    let sorted = products;
+    if (sort === "price-asc" || sort === "price-desc") {
+      const direction = sort === "price-asc" ? 1 : -1;
+      sorted = products.toSorted(
+        (a, b) =>
+          direction * (a.price - b.price) || a.id.localeCompare(b.id, "en"),
+      );
+    }
 
     return HttpResponse.json<PaginatedResponse<Product>>({
-      items: products.slice(start, start + pageSize),
+      items: sorted.slice(start, start + pageSize),
       total: products.length,
       page,
       pageSize,

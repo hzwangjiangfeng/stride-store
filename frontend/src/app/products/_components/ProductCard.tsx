@@ -1,21 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Product } from "../_lib/product";
+import type { Product, ProductQuery } from "../_lib/product";
 import { productsPageHref } from "../_lib/productLinks";
 
 export default function ProductCard({
   product,
-  sourcePage,
+  source,
   eager,
 }: {
   product: Product;
-  sourcePage: number;
+  source: ProductQuery;
   eager: boolean;
 }) {
   return (
     <li>
       <Link
-        href={productsPageHref(sourcePage, product.id)}
+        href={productsPageHref(source, product.id)}
         className="group flex h-full flex-col focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         <div className="relative aspect-square bg-[#f5f5f5]">

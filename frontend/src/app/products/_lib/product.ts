@@ -32,11 +32,19 @@ export interface PaginatedResponse<T> {
   pageSize: number;
 }
 
-export function getProducts(page: number, pageSize: number) {
+export type ProductSort = "featured" | "price-asc" | "price-desc";
+
+export interface ProductQuery {
+  page: number;
+  sort: ProductSort;
+}
+
+export function getProducts({ page, sort }: ProductQuery, pageSize: number) {
   const params = new URLSearchParams({
     page: String(page),
     pageSize: String(pageSize),
   });
+  if (sort !== "featured") params.set("sort", sort);
 
   return fetchJson<PaginatedResponse<Product>>(`/api/products?${params}`, {
     cache: "no-store",
