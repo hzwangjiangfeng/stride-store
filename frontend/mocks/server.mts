@@ -1,11 +1,11 @@
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
-import { PRODUCTS_PAGE_SIZE } from "../src/app/products/constants.mjs";
+import { PRODUCTS_PAGE_SIZE } from "../src/app/products/_lib/constants.mjs";
 import type {
   PaginatedResponse,
   Product,
   ProductDetail,
-} from "../src/app/products/product";
+} from "../src/app/products/_lib/product";
 
 const origin = "https://stride.test";
 process.env.API_BASE_URL = origin;

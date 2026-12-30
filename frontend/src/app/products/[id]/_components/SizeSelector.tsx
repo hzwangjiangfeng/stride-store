@@ -1,4 +1,4 @@
-import type { SKU } from "../../product";
+import type { SKU } from "../../_lib/product";
 
 interface SizeSelectorProps {
   skus: SKU[];

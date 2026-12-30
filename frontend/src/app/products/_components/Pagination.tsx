@@ -1,12 +1,9 @@
 import Link from "next/link";
+import { productsPageHref } from "../_lib/productLinks";
 
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
-}
-
-export function productsPageHref(page: number) {
-  return page <= 1 ? "/products" : `/products?page=${page}`;
 }
 
 export default function Pagination({

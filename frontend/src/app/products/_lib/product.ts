@@ -1,4 +1,4 @@
-import { fetchJson, HttpError } from "../../lib/fetchJson";
+import { fetchJson, HttpError } from "../../../lib/fetchJson";
 
 export interface Product {
   id: string;

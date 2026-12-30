@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProduct } from "../product";
+import { getProduct } from "../_lib/product";
+import { parseProductPage, productsPageHref } from "../_lib/productLinks";
 import ColorwaySelector from "./_components/ColorwaySelector";
 import ProductGallery from "./_components/ProductGallery";
 import ProductOptions from "./_components/ProductOptions";
 
-interface ProductDetailPageProps {
-  params: Promise<{ id: string }>;
-}
+type ProductDetailPageProps = PageProps<"/products/[id]">;
 
 export async function generateMetadata({
   params,
@@ -29,10 +28,13 @@ export async function generateMetadata({
 
 export default async function ProductDetailPage({
   params,
+  searchParams,
 }: ProductDetailPageProps) {
   const { id } = await params;
   const product = await getProduct(id);
   if (product === null) notFound();
+
+  const sourcePage = parseProductPage((await searchParams).page) ?? 1;
 
   return (
     <main className="mx-auto max-w-360 px-4 pb-16 md:px-8 xl:px-14">
@@ -41,7 +43,7 @@ export default async function ProductDetailPage({
         className="flex items-center gap-3 py-5 text-sm md:py-8"
       >
         <Link
-          href="/products"
+          href={productsPageHref(sourcePage)}
           className="text-neutral-600 underline-offset-4 hover:underline"
         >
           Shoes
@@ -77,6 +79,7 @@ export default async function ProductDetailPage({
             <ColorwaySelector
               colorways={product.colorways}
               currentProductId={product.id}
+              sourcePage={sourcePage}
             />
           </div>
           <ProductOptions key={product.id} skus={product.skus} />

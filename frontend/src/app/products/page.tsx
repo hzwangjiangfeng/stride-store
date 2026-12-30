@@ -1,28 +1,22 @@
 import { redirect } from "next/navigation";
-import { PRODUCTS_PAGE_SIZE } from "./constants.mjs";
-import Pagination, { productsPageHref } from "./Pagination";
-import { getProducts } from "./product";
-import ProductCard from "./ProductCard";
+import Pagination from "./_components/Pagination";
+import ProductCard from "./_components/ProductCard";
+import { PRODUCTS_PAGE_SIZE } from "./_lib/constants.mjs";
+import { getProducts } from "./_lib/product";
+import { parseProductPage, productsPageHref } from "./_lib/productLinks";
 
 export default async function ProductsPage({
   searchParams,
 }: PageProps<"/products">) {
   const { page } = await searchParams;
-  // 将字符串转换为数字，缺省时使用第 1 页
-  const requestedPage = Number(page ?? 1);
-  // 非法页码重定向到第 1 页
-  if (
-    Array.isArray(page) ||
-    !Number.isSafeInteger(requestedPage) ||
-    requestedPage < 1
-  ) {
+  const requestedPage = parseProductPage(page);
+  if (requestedPage === null) {
     redirect("/products");
   }
   const { items, total, pageSize } = await getProducts(
     requestedPage,
     PRODUCTS_PAGE_SIZE,
   );
-  // 计算总页数：向上取整
   const totalPages = Math.ceil(total / pageSize);
   // 如果请求的页码超过最大页码，则重定向到最后一页；当商品列表为空时，仍允许访问第 1 页
   if (requestedPage > Math.max(1, totalPages)) {
@@ -45,7 +39,12 @@ export default async function ProductsPage({
       ) : (
         <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 md:gap-y-11 lg:grid-cols-4">
           {items.map((product, index) => (
-            <ProductCard key={product.id} product={product} eager={index < 4} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              sourcePage={requestedPage}
+              eager={index < 4}
+            />
           ))}
         </ul>
       )}

@@ -1,4 +1,4 @@
-import { PRODUCTS_PAGE_SIZE } from "./constants.mjs";
+import { PRODUCTS_PAGE_SIZE } from "./_lib/constants.mjs";
 
 export default function Loading() {
   return (

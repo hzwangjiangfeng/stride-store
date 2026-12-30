@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { SKU } from "../../product";
+import type { SKU } from "../../_lib/product";
 import QuantitySelector from "./QuantitySelector";
 import SizeSelector from "./SizeSelector";
 
