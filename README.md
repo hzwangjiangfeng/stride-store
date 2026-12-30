@@ -49,4 +49,8 @@ npm run build
 
 After building, run `npm run start:mock` to preview the catalog with MSW. This requires the development dependencies.
 
-For a real deployment, set `API_BASE_URL` to the backend origin without a trailing slash and run `npm start`. The production server does not load MSW.
+## Vercel deployment
+
+Vercel builds the Next.js app from `frontend`. Pushes to `main` update the production site. Pushes to other branches create preview deployments.
+
+Set `DEMO_MODE=true` in Production and Preview to load the MSW catalog when the Next.js server starts. To use a real backend, remove `DEMO_MODE`, set `API_BASE_URL` to the backend origin without a trailing slash, and redeploy.
