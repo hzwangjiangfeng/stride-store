@@ -25,8 +25,22 @@ export interface ProductDetail extends Product {
   skus: SKU[];
 }
 
-export function getProducts() {
-  return fetchJson<Product[]>("/api/products", { cache: "no-store" });
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export function getProducts(page: number, pageSize: number) {
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+  });
+
+  return fetchJson<PaginatedResponse<Product>>(`/api/products?${params}`, {
+    cache: "no-store",
+  });
 }
 
 export async function getProduct(id: string): Promise<ProductDetail | null> {
