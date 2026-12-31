@@ -10,14 +10,13 @@ export default async function ProductsPage({
 }: PageProps<"/products">) {
   const { query, invalidPage } = parseProductQuery(await searchParams);
   if (invalidPage) redirect(productsPageHref(query));
-
   const { items, total, pageSize } = await getProducts(query);
   const totalPages = Math.ceil(total / pageSize);
   // 如果请求的页码超过最大页码，则重定向到最后一页；当商品列表为空时，仍允许访问第 1 页
   if (query.page > Math.max(1, totalPages)) {
     redirect(productsPageHref({ ...query, page: totalPages }));
   }
-
+  // 用户是否勾选任何筛选条件
   const filtered = Object.values(query.filters).some(
     (values) => values.length > 0,
   );

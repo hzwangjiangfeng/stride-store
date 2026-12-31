@@ -9,7 +9,10 @@ interface SortSelectProps {
 export default function SortSelect({ value, onChange }: SortSelectProps) {
   return (
     <label className="relative flex items-center gap-2 text-sm md:text-base">
+      {/* 排序标签：小屏幕上仅供屏幕阅读器读取 */}
       <span className="sr-only text-neutral-500 sm:not-sr-only">Sort By</span>
+
+      {/* 排序下拉框：将用户选择的排序方式回调父组件函数 */}
       <select
         value={value}
         onChange={(event) =>
@@ -21,6 +24,8 @@ export default function SortSelect({ value, onChange }: SortSelectProps) {
         <option value="price-asc">Price: Low to High</option>
         <option value="price-desc">Price: High to Low</option>
       </select>
+
+      {/* 下拉箭头 */}
       <svg
         aria-hidden="true"
         viewBox="0 0 20 20"
