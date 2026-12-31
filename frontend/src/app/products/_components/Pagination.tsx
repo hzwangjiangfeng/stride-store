@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Fragment } from "react";
+import type { ProductQuery } from "../_lib/product";
 import { productsPageHref } from "../_lib/productLinks";
 
 interface PaginationProps {
-  currentPage: number;
+  query: ProductQuery;
   totalPages: number;
 }
 
@@ -23,10 +24,8 @@ function getPageItems(
   return [1, "…", ...range(currentPage - 1, currentPage + 1), "…", totalPages];
 }
 
-export default function Pagination({
-  currentPage,
-  totalPages,
-}: PaginationProps) {
+export default function Pagination({ query, totalPages }: PaginationProps) {
+  const currentPage = query.page;
   // 总页数小于等于 1 时隐藏分页组件
   if (totalPages <= 1) return null;
 
@@ -67,7 +66,7 @@ export default function Pagination({
 
     return (
       <Link
-        href={productsPageHref(page)}
+        href={productsPageHref({ ...query, page })}
         className="flex size-10 items-center justify-center gap-1 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
       >
         {content}
@@ -114,7 +113,7 @@ export default function Pagination({
                 </span>
               )}
               <Link
-                href={productsPageHref(page)}
+                href={productsPageHref({ ...query, page })}
                 aria-label={`Page ${page}`}
                 aria-current={page === currentPage ? "page" : undefined}
                 className={`${visibleOnMobile ? "grid" : "hidden sm:grid"} size-9 place-items-center rounded-full hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-neutral-950 aria-[current=page]:text-white sm:size-11`}
